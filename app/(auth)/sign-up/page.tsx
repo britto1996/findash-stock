@@ -11,7 +11,10 @@ import FooterLink from "@/components/Forms/FooterLink";
 import InputField from "@/components/Forms/InputField";
 import SelectField from "@/components/Forms/SelectField";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import { signUpWithEmail } from "@/lib/Actions/auth.actions";
 import { emailRegex } from "@/lib/Regexes/email";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 const SignUpPage = () => {
@@ -32,12 +35,24 @@ const SignUpPage = () => {
     },
     mode: "onBlur",
   });
-
+  const router = useRouter();
   const onSignUpSubmit = async (data: SignUpFormData) => {
     try {
-      console.log(data);
-    } catch (error) {
-      console.error(error);
+      const result = await signUpWithEmail(data);
+      if (result.success) {
+        router.push(PATH.HOME);
+      } else {
+        toast.add({
+        type: "error",
+        description: result?.error || "Failed to register"
+      })
+      }
+    } catch (e) {
+      console.error(e);
+      toast.add({
+        type: "error",
+        description: e instanceof Error ? e.message : "Failed to create an account"
+      })
     }
   };
   return (

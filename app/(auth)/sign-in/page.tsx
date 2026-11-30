@@ -4,14 +4,16 @@ import { PATH } from "@/app/constants/path";
 import FooterLink from "@/components/Forms/FooterLink";
 import InputField from "@/components/Forms/InputField";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
+import { signInWithEmail } from "@/lib/Actions/auth.actions";
 import { emailRegex } from "@/lib/Regexes/email";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 const SignInPage = () => {
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
@@ -20,12 +22,24 @@ const SignInPage = () => {
     },
     mode: "onBlur",
   });
-
+  const router = useRouter();
   const onSignInSubmit = async (data: SignInFormData) => {
     try {
-      console.log(data);
-    } catch (error) {
-      console.error(error);
+      const result = await signInWithEmail(data);
+      console.log("result is", result)
+      if (result.success) {
+        router.push(PATH.HOME);
+      } else {
+        toast.add({
+        type: "error",
+        description: result?.error || "Failed to signin. Please check your email or password"
+      })
+      }
+    } catch (e) {
+      toast.add({
+        type: "error",
+        description: e instanceof Error ? e.message : "Failed to sign in"
+      })
     }
   };
 
