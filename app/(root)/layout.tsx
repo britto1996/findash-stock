@@ -1,9 +1,22 @@
 import Header from "@/components/Header"
+import { auth } from "@/lib/Better-Auth/auth"
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+import { PATH } from "../constants/path"
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+export const instant = false;
+
+const Layout = async ({ children }: { children: React.ReactNode }) => {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) redirect(PATH.SIGN_IN);
+  const user = {
+    id: session?.user?.id,
+    name: session?.user?.name,
+    email: session?.user?.email
+  }
   return (
     <main className="min-h-screen text-gray-400">
-        <Header />
+        <Header user={user} />
         <div className="container py-10">
             {children}
         </div>

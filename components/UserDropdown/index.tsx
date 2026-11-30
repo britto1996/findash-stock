@@ -12,15 +12,15 @@ import { PATH } from "@/app/constants/path";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import NavItems from "../NavItems";
 import { LogOut } from "lucide-react";
+import { signOut } from "@/lib/Actions/auth.actions";
 
-const UserDropdown = () => {
+const UserDropdown = ({user}: {user: User}) => {
   const router = useRouter();
 
   const handleSignOut = async () => {
+    await signOut();
     await router.push(PATH.SIGN_IN);
   };
-
-  const user = { name: "John Doe", email: "john.doe@example.com" };
 
   return (
     <DropdownMenu>

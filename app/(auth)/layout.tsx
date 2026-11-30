@@ -2,8 +2,16 @@ import Link from "next/link";
 import { PATH } from "../constants/path";
 import Image from "next/image";
 import Testimonials from "@/components/Testimonials";
+import { Toaster } from "@/components/ui/toast";
+import { auth } from "@/lib/Better-Auth/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+export const instant = false;
+
+const Layout = async ({ children }: { children: React.ReactNode }) => {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session?.user) redirect(PATH.HOME);
   return (
     <main className="auth-layout">
       <section className="auth-left-section scrollbar-hide-default">
@@ -24,6 +32,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         authorJob="Retail Investor"
         quote="Findash turned my watchlist into winning list. The alerts are spot-on, and I feel more confident making moves in the market."
       />
+      <Toaster />
     </main>
   );
 };
