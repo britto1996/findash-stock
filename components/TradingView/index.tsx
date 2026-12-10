@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { EconomicCalendar, MarketOverview, StockHeatmap, Timeline } from "react-ts-tradingview-widgets";
 
 interface TradingViewWidgetProps {
+  scriptUrl?: string;
+  config?: Record<string, any>;
   title?: string;
   height?: number;
   className?: string;

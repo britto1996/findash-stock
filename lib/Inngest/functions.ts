@@ -80,6 +80,7 @@ export const SendDailyNewsSummary = inngest.createFunction({
             );
 
             articles = (articles || []).slice(0, 6);
+            console.log(`Fetched ${articles.length} articles for ${user.email} is ${articles}`);
             if (!articles || articles.length === 0) {
               articles = await getNews();
               articles = (articles || []).slice(0, 6);

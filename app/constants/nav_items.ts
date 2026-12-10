@@ -2,7 +2,7 @@ export const NAV_ITEMS: { _id: number, label: string; href: string }[] = [
     {
         _id: 1,
         label: "Dashboard",
-        href: "/dashboard"
+        href: "/"
     },
     {
         _id: 2,
