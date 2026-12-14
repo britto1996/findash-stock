@@ -5,10 +5,7 @@ import {
   SYMBOL_INFO_WIDGET_CONFIG,
   TECHNICAL_ANALYSIS_WIDGET_CONFIG,
 } from "@/app/constants/trading_view_widget";
-import CompanyProfileWidget from "@/components/CompanyProfile";
-import MiniChartWidget from "@/components/MiniChart";
-import TechnicalAnalysisWidget from "@/components/TechnicalAnalysis";
-import TradingViewWidgetDetails from "@/components/TradingViewWidgetDetails";
+import { CompanyProfileWidget, TechnicalAnalysisWidget, TradingViewWidgetDetails } from "@/components/StockWidgets";
 import WatchListButton from "@/components/WatchListButton";
 
 export const instant = false;
@@ -47,8 +44,6 @@ const StockDetails = async ({ params }: StockDetailsPageProps) => {
           <div className="flex items-center justify-between">
             <WatchListButton
               symbol={symbol.toUpperCase()}
-              company={symbol.toUpperCase()}
-              isInWatchlist={false}
             />
           </div>
           <TechnicalAnalysisWidget

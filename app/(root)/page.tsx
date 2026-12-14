@@ -1,6 +1,4 @@
 import TradingViewWidget from "@/components/TradingView"
-import { MARKET_OVERVIEW_WIDGET_CONFIG } from "../constants/trading_view_widget"
-import { MarketOverview } from "react-ts-tradingview-widgets" 
 
 const HomePage = () => {
   return (
