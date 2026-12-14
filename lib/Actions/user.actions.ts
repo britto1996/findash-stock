@@ -1,6 +1,8 @@
 "use server";
 
 import { connectToDatabase } from "@/database/mongoose";
+import { auth } from "../Better-Auth/auth";
+import { headers } from "next/headers";
 
 export const getAllUsersForNewsEmail = async () => {
     try {
@@ -21,4 +23,14 @@ export const getAllUsersForNewsEmail = async () => {
         console.log("Error fetching users for news email: ", e);
         return [];
     }
+}
+
+export async function getCurrentUserEmail() {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    return session?.user?.email ?? null;
+  } catch (error) {
+    console.log("Error fetching current user email:", error);
+    return null;
+  }
 }

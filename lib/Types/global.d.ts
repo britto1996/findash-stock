@@ -59,6 +59,8 @@ declare global {
         renderAs?: 'button' | 'text';
         label?: string;
         initialStocks: StockWithWatchlistStatus[];
+        badgeCount?: number;
+        setBadgeCount?: Dispatch<SetStateAction<number>>;
     };
 
     type WelcomeEmailData = {
@@ -104,11 +106,11 @@ declare global {
 
     type WatchlistButtonProps = {
         symbol: string;
-        company: string;
-        isInWatchlist: boolean;
+        company?: string;
+        isInWatchlist?: boolean;
         showTrashIcon?: boolean;
         type?: 'button' | 'icon';
-        onWatchlistChange?: (symbol: string, isAdded: boolean) => void;
+        onWatchlistChange?: (symbol: string, isAdded: boolean, count?: number) => void;
     };
 
     type QuoteData = {
