@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { PATH } from "@/app/constants/path";
 import { getStocksDetails } from "./finnhub.actions";
+import { revalidatePath } from "next/cache";
 
 /** function to fetch watch list symbols */
 export async function getWatchlistSymbolsByEmail(
@@ -38,103 +39,61 @@ export async function getWatchlistSymbolsByEmail(
 }
 
 /** function to add your favorite watchlists */
-export async function addToWatchList(
-  email: string,
-  symbol: string,
-  company: string,
-) {
+export const addToWatchlist = async (symbol: string, company: string) => {
   try {
-    if (!email || !symbol || !company) {
-      return { success: false, error: "Missing required parameters" };
-    }
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (!session?.user) redirect('/sign-in');
 
-    const mongoose = await connectToDatabase();
-    const db = mongoose.connection.db;
-    if (!db) throw new Error("MongoDB Connection Not Found");
-    const user = await db.collection("user").findOne({ email });
-    if (!user) {
-      return { success: false, error: "User not found" };
-    }
-    const userId = user.id || String(user._id || "");
-
-    const count = await mongoose.connection.db
-      .collection("watchlists")
-      .find({ userId })
-      .toArray();
-
-    if (!userId) {
-      return { success: false, error: "User ID not found" };
-    }
-    await Watchlist.findOneAndUpdate(
-      {
-        userId,
-        symbol: symbol.toUpperCase(),
-      },
-      {
-        $setOnInsert: {
-          userId,
-          symbol: symbol.toUpperCase(),
-          company,
-          addedAt: new Date(),
-        },
-      },
-      {
-        upsert: true,
-        new: true,
-      },
-    );
-    return {
-      success: true,
-      message: "Stock added to watchlist",
-      count: count.length + 1,
-    };
-  } catch (error) {
-    console.log("Error adding stock to watchlist:", error);
-    return {
-      success: false,
-      message: "Failed to add stock",
-    };
-  }
-}
-
-/** function to remove your favorite watchlist */
-export async function removeFromWatchList(email: string, symbol: string) {
-  try {
-    if (!email || !symbol) {
-      return { success: false, message: "Missing required fields" };
-    }
-    const mongoose = await connectToDatabase();
-    const db = mongoose.connection.db;
-    if (!db) throw new Error("MongoDB Connection Not Found");
-    const user = await db.collection("user").findOne({ email });
-    if (!user) {
-      return { success: false, message: "User not found" };
-    }
-    const userId = user.id || String(user._id || "");
-    if (!userId) {
-      return { success: false, message: "User ID not found" };
-    }
-    await Watchlist.deleteOne({
-      userId,
+    // Check if stock already exists in watchlist
+    const existingItem = await Watchlist.findOne({
+      userId: session.user.id,
       symbol: symbol.toUpperCase(),
     });
-    const count = await mongoose.connection.db
-      .collection("watchlists")
-      .find({ userId })
-      .toArray();
-    return {
-      success: true,
-      message: "Stock removed from watchlist",
-      count: count.length,
-    };
+
+    if (existingItem) {
+      return { success: false, error: 'Stock already in watchlist' };
+    }
+
+    // Add to watchlist
+    const newItem = new Watchlist({
+      userId: session.user.id,
+      symbol: symbol.toUpperCase(),
+      company: company.trim(),
+    });
+
+    await newItem.save();
+    revalidatePath(PATH.WATCH_LIST);
+
+    return { success: true, message: 'Stock added to watchlist' };
   } catch (error) {
-    console.log("Error removing stock from watchlist:", error);
-    return {
-      success: false,
-      message: "Failed to remove stock",
-    };
+    console.error('Error adding to watchlist:', error);
+    throw new Error('Failed to add stock to watchlist');
   }
-}
+};
+
+/** function to remove your favorite watchlist */
+export const removeFromWatchlist = async (symbol: string) => {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (!session?.user) redirect(PATH.SIGN_IN);
+
+    // Remove from watchlist
+    await Watchlist.deleteOne({
+      userId: session.user.id,
+      symbol: symbol.toUpperCase(),
+    });
+    revalidatePath(PATH.WATCH_LIST);
+
+    return { success: true, message: 'Stock removed from watchlist' };
+  } catch (error) {
+    console.error('Error removing from watchlist:', error);
+    throw new Error('Failed to remove stock from watchlist');
+  }
+};
 
 /** function to fetch favorite watch list data clicked by user */
 export const getWatchListWithData = async () => {
@@ -171,3 +130,22 @@ export const getWatchListWithData = async () => {
     throw new Error("Failed to fetch watchlist");
   }
 };
+
+// Get user's watchlist
+export const getUserWatchlist = async () => {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (!session?.user) redirect('/sign-in');
+
+    const watchlist = await Watchlist.find({ userId: session.user.id })
+      .sort({ addedAt: -1 })
+      .lean();
+
+    return JSON.parse(JSON.stringify(watchlist));
+  } catch (error) {
+    console.error('Error fetching watchlist:', error);
+    throw new Error('Failed to fetch watchlist');
+  }
+}

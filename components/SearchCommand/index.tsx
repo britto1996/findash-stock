@@ -68,10 +68,10 @@ export default function SearchCommand({
 
   // Handle watchlist changes status change
   const handleWatchlistChange = (symbol: string, isAdded: boolean) => {
-    setStocks((prev) =>
-      prev.map((stock) =>
-        stock.symbol === symbol ? { ...stock, isInWatchlist: isAdded } : stock,
-      ),
+    setStocks(
+      initialStocks?.map((stock) =>
+        stock.symbol === symbol ? { ...stock, isInWatchlist: isAdded } : stock
+      ) || []
     );
   };
 
@@ -133,12 +133,7 @@ export default function SearchCommand({
                       symbol={stock.symbol}
                       company={stock.name}
                       isInWatchlist={stock.isInWatchlist}
-                      onWatchlistChange={() => {
-                        handleWatchlistChange(
-                          stock.symbol,
-                          !stock.isInWatchlist,
-                        );
-                      }}
+                      onWatchlistChange={handleWatchlistChange}
                       type="icon"
                     />
                   </Link>

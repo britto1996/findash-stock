@@ -7,12 +7,26 @@ import {
 } from "@/app/constants/trading_view_widget";
 import { CompanyProfileWidget, TechnicalAnalysisWidget, TradingViewWidgetDetails } from "@/components/StockWidgets";
 import WatchListButton from "@/components/WatchListButton";
+import { WatchlistItem } from "@/database/Models/Watchlist.models";
+import { getStocksDetails } from "@/lib/Actions/finnhub.actions";
+import { getUserWatchlist } from "@/lib/Actions/watchlist.actions";
+import { notFound } from "next/navigation";
 
 export const instant = false;
 
 const StockDetails = async ({ params }: StockDetailsPageProps) => {
   const { symbol } = await params;
   const scriptUrl = `https://s3.tradingview.com/external-embedding/embed-widget-`;
+
+  const stockData = await getStocksDetails(symbol.toUpperCase());
+
+  const watchlist = await getUserWatchlist();
+
+  const isInWatchlist = watchlist.some(
+    (item: WatchlistItem) => item.symbol === symbol.toUpperCase()
+  );
+
+  if (!stockData) notFound();
 
   return (
     <>
@@ -43,7 +57,10 @@ const StockDetails = async ({ params }: StockDetailsPageProps) => {
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <WatchListButton
-              symbol={symbol.toUpperCase()}
+              symbol={symbol}
+              company={stockData.company}
+              isInWatchlist={isInWatchlist}
+              type='button'
             />
           </div>
           <TechnicalAnalysisWidget
