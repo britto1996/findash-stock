@@ -3,4 +3,5 @@ export const PATH = {
     SIGN_IN: "/sign-in",
     SIGN_UP: "/sign-up",
     SEARCH: "/search",
+    WATCH_LIST: "/watchlist"
 }
