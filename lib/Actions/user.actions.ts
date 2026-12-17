@@ -1,5 +1,3 @@
-"use server";
-
 import { connectToDatabase } from "@/database/mongoose";
 import { auth } from "../Better-Auth/auth";
 import { headers } from "next/headers";

@@ -1,5 +1,3 @@
-"use server";
-
 import Watchlist from "@/database/Models/Watchlist.models";
 import { connectToDatabase } from "@/database/mongoose";
 import { auth } from "../Better-Auth/auth";
