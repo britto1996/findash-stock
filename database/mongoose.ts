@@ -1,7 +1,7 @@
 import "server-only";
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGO_DB_URI!;
+const MONGODB_URI = process.env.MONGODB_URI!;
 
 declare global {
   var mongooseCache: {
