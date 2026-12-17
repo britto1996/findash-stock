@@ -1,4 +1,4 @@
-
+import "server-only";
 import { Document, Model, Schema, model, models } from "mongoose";
 
 export interface WatchlistItem extends Document {
