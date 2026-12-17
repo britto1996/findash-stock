@@ -38,7 +38,7 @@ const Testimonials = ({
       </div>
       <div className="flex-1 relative">
         <Image
-          src={"/assets/findash-dashboard.png"}
+          src={"/assets/fd_home_screen.png"}
           alt="Dashboard Preview"
           width={1440}
           height={1150}
