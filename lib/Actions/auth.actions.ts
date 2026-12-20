@@ -4,6 +4,14 @@ import { auth } from "@/lib/Better-Auth/auth";
 import { inngest } from "@/lib/Inngest/client";
 import { headers } from "next/headers";
 
+interface Error {
+  status: string;
+  body: {
+    message: string;
+    code: string;
+  }
+}
+
 export const signUpWithEmail = async ({
   fullName,
   email,
@@ -32,8 +40,18 @@ export const signUpWithEmail = async ({
       });
     }
     return { success: true, data: response }
-  } catch (error) {
-    return { success: false, error: "Sign Up Failed" };
+  } catch (error: unknown) {
+    const message =
+      typeof error === "object" &&
+      error !== null &&
+      "body" in error &&
+      typeof error.body === "object" &&
+      error.body !== null &&
+      "message" in error.body &&
+      typeof error.body.message === "string"
+        ? error.body.message
+        : "Sign Up Failed";
+    return { success: false, error: message };
   }
 };
 
@@ -56,6 +74,16 @@ export const signInWithEmail = async ({
     });
     return { success: true, data: response }
   } catch (error) {
-    return { success: false, error: "Sign In Failed" };
+    const message =
+      typeof error === "object" &&
+      error !== null &&
+      "body" in error &&
+      typeof error.body === "object" &&
+      error.body !== null &&
+      "message" in error.body &&
+      typeof error.body.message === "string"
+        ? error.body.message
+        : "Sign In Failed";
+    return { success: false, error: message };
   }
 };

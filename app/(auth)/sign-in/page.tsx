@@ -30,12 +30,14 @@ const SignInPage = () => {
       if (result.success) {
         router.push(PATH.HOME);
       } else {
+        console.log("result is ", result)
         toast.add({
         type: "error",
         description: result?.error || "Failed to signin. Please check your email or password"
       })
       }
     } catch (e) {
+      console.log("The error is ", e)
       toast.add({
         type: "error",
         description: e instanceof Error ? e.message : "Failed to sign in"
